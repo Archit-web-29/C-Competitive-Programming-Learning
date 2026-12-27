@@ -1,5 +1,5 @@
 "use strict";
-const api = "https://ascent-ioi-sync.vercel.app/api/account";
+const api = "https://ascent-ioi-sync-archit.vercel.app/api/account";
 const sessionKey = "ascent.session.v2";
 const fields = ["solved", "saved", "notes"];
 const dataOf = ({ solved, saved, notes }) => ({ solved, saved, notes });
