@@ -1,39 +1,70 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Ascent · Road to IOI</title>
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link
+      rel="preload"
+      href="fonts/newsreader.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="fonts/dm-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css?v=5" />
     <script defer src="roadmap.js"></script>
-    <script defer src="app.js?v=4"></script>
-    <script defer src="sync.js?v=4"></script>
+    <script defer src="editorials.js"></script>
+    <script defer src="study.js"></script>
+    <script defer src="app.js?v=5"></script>
+    <script defer src="sync.js?v=5"></script>
   </head>
   <body>
     <button id="shade" aria-label="Close navigation"></button>
-    <aside>
-      <div class="brand">
-        <svg viewBox="0 0 40 34" width="37" aria-hidden="true">
-          <path fill="#a58aff" d="M0 31 18 2h5L11 23h6l-5 8Z" />
-          <path fill="#7357ff" d="M16 31 27 12l12 19h-9l-3-6-3 6Z" /></svg
-        >Ascent
-      </div>
-      <nav id="tabs"></nav>
-      <div class="label phases">Learning path <span>50 phases</span></div>
-      <nav id="path" aria-label="Phases"></nav>
-      <div id="overall"></div>
-    </aside>
     <header>
       <button id="menu" aria-label="Show navigation"></button>
-      <strong id="heading">Road to IOI</strong>
-      <button id="search" aria-label="Search problems"></button>
-      <button id="theme" aria-label="Toggle color theme"></button>
-      <button id="settings" aria-label="Progress settings"></button>
-      <button id="account" class="primary">Sign in</button>
+      <button data-page="Roadmap" class="brand" aria-label="Ascent home">
+        <svg width="42" height="36" viewBox="0 0 50 40" aria-hidden="true">
+          <circle fill="#db562e" cx="34" cy="10" r="7.4" />
+          <path
+            fill="currentColor"
+            fill-rule="evenodd"
+            d="M0 35 20 3l13 21 5-6 12 17H36L20 10 13 22l6-5 5 9-6-3-9 12ZM15 35l5-7 6 7Z"
+          /></svg
+        >Ascent
+      </button>
+      <nav id="tabs" aria-label="Primary"></nav>
+      <div class="utilities">
+        <button id="search" aria-label="Search problems"></button>
+        <button
+          id="theme"
+          aria-label="Toggle color theme"
+          title="Toggle theme"
+        ></button>
+        <button
+          id="settings"
+          aria-label="Progress settings"
+          title="Settings and backups"
+        ></button>
+        <button id="account" class="primary">Sign in</button>
+      </div>
     </header>
     <div id="syncStatus" role="status" hidden></div>
-    <main></main>
+    <div id="layout">
+      <aside>
+        <div id="overall"></div>
+        <div class="label phases">Learning path <span>50 phases</span></div>
+        <nav id="path" aria-label="Phases"></nav>
+      </aside>
+      <main></main>
+    </div>
     <dialog aria-labelledby="dialogTitle"></dialog>
     <div id="notice" role="status"></div>
     <input type="file" accept=".json" hidden id="backup" />

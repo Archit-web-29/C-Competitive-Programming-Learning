@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     click('[data-save="21"]')
     click('#theme')
     page.reload()
-    assert page.locator('html.light').count() == 1
+    assert page.locator('html.light').count() == 0
     click('[data-page="Bookmarks"]')
     assert page.locator('.row').count() == 1
     click('[data-detail="21"]')

@@ -6,6 +6,13 @@ const pad = (number, size = 2) => String(number).padStart(size, "0");
 const escapeText = (text) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const icons = {
+  book: "M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15",
+  note: "M4 3h16v13l-5 5H4ZM14 21v-6h6M8 8h8M8 12h4",
+  chef: "M6 15a4 4 0 0 1 0-8 6 6 0 0 1 12 0 4 4 0 0 1 0 8v6H6zM6 17h12",
+  summit: "m2 20 8-15 5 9 3-5 5 11zM7 11l3 2 2-3",
+  next: "m9 5 7 7-7 7",
+  prev: "m15 5-7 7 7 7",
+
   map: "M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3z M9 2v17M15 5v17",
   bookmark: "M6 3h12v18l-6-4-6 4z",
   award:
@@ -50,7 +57,7 @@ const initial = () => ({
   solved: [],
   saved: [],
   notes: {},
-  light: false,
+  light: true,
 });
 function parseState(raw) {
   const value = JSON.parse(raw);
@@ -147,8 +154,9 @@ function toast(message) {
 function updateStatus() {
   const percent = state.solved.length / 5;
   $("#overall").innerHTML =
-    `<div class="flex between"><strong>Overall progress</strong><b class="purple">${percent}%</b></div>
-    <div class="track"><i style="width:${percent}%"></i></div><small>${state.solved.length} of 500 problems solved</small>
+    `<div class="flex between"><h2>Road to IOI</h2>${icon("flag", 20)}</div>
+    <div class="flex between tally"><span><strong>${state.solved.length}</strong> of 500 problems solved</span><b>${percent}%</b></div>
+    <div class="track"><i style="width:${percent}%"></i></div>
     ${storageError ? '<p role="alert">Storage unavailable. Export a backup before leaving.</p>' : ""}`;
 }
 function renderNav() {
@@ -156,15 +164,15 @@ function renderNav() {
   $("#tabs").innerHTML = Object.entries(pages)
     .map(
       ([title, symbol]) =>
-        `<button data-page="${title}" class="${page === title ? "active" : ""}">${icon(symbol)}${title}${title === "Bookmarks" ? `<small>${state.saved.length}</small>` : ""}</button>`,
+        `<button data-page="${title}" aria-current="${page === title ? "page" : "false"}" class="${page === title ? "active" : ""}">${icon(symbol)}${title}${title === "Bookmarks" && state.saved.length ? `<small>${state.saved.length}</small>` : ""}</button>`,
     )
     .join("");
   $("#path").innerHTML = phases
     .map((p, i) => {
       const locked = i > next,
         done = phaseItems(i).every(solved);
-      return `<button data-phase="${i}" class="${i === phase && page === "Roadmap" ? "active " : ""}${locked ? "locked" : done ? "done" : i === phase || !account?.admin ? "current" : "available"}">
-      <span class="node">${done && !locked ? icon("check", 16) : pad(i + 1)}</span>${p.title}${locked ? icon("lock", 14) : ""}</button>`;
+      return `<button data-phase="${i}" aria-label="Phase ${i + 1} · ${p.title}${locked ? " · locked" : ""}" class="${i === phase && page === "Roadmap" ? "active " : ""}${locked ? "locked" : done ? "done" : i === phase || !account?.admin ? "current" : "available"}">
+      <span class="node">${done && !locked ? icon("check", 16) : pad(i + 1)}</span><span>${p.title}</span>${locked ? icon("lock", 14) : ""}</button>`;
     })
     .join("");
   updateStatus();
@@ -174,8 +182,8 @@ function row(p) {
   return `<div class="row">
     <button class="check ${solved(p) ? "checked" : ""}" aria-pressed="${solved(p)}" aria-label="Solved problem ${p.id}" data-solve="${p.id}">${solved(p) ? icon("check", 16) : ""}</button>
     <span class="number">${pad(p.id, 3)}</span>
-    <button class="name" data-detail="${p.id}" title="View details">${escapeText(p.name)}${state.notes[p.id] ? " ✎" : ""}</button>
-    <span class="source">${p.source === "Codeforces" ? '<span class="cf"><i></i><i></i><i></i></span>' : icon("flag", 15)}${p.source}</span>
+    <button class="name" data-detail="${p.id}" title="View details">${escapeText(p.name)}${state.notes[p.id] ? icon("note", 15) : ""}</button>
+    <span class="topic">${escapeText(p.topics || phases[p.phase].topic)}</span><span class="source">${p.source === "Codeforces" ? '<span class="cf"><i></i><i></i><i></i></span>' : icon(p.source === "CodeChef" ? "chef" : p.source === "CSES" ? "book" : "flag", 17)}${p.source}</span>
     <button class="bookmark ${saved ? "saved" : ""}" aria-label="Bookmark problem ${p.id}" aria-pressed="${saved}" data-save="${p.id}">${icon("bookmark", 18, saved)}</button>
     <a target="_blank" rel="noopener noreferrer" href="${p.url}" title="Open on ${p.source}" aria-label="Open problem ${p.id} on ${p.source}">${icon("external", 18)}</a>
   </div>`;
@@ -199,13 +207,11 @@ function renderList() {
 function hero() {
   const p = phases[phase],
     first = phaseItems(phase).find((x) => !solved(x));
-  const subtitle =
-    phase === 2
-      ? "Count characters, compare words, and track streaks."
-      : p.topic + " · " + p.items.length + " problems";
+  const subtitle = fieldNotes[phase] || p.topic;
   return `<div class="hero">
-    <div class="flex label">${icon("flag", 16)} PHASE ${pad(phase + 1)} / 50</div>
-    <h1>${p.title}</h1><p>${subtitle}</p>
+    <div class="flex label">${icon("flag", 16, true)} Phase ${pad(phase + 1)} <span>/ 50</span></div>
+    <h1 class="${p.title.length > 20 ? "long" : ""}">${p.title}</h1>
+    <p>${subtitle}</p>
     <button class="primary" ${first ? 'data-detail="' + first.id + '"' : phase < 49 ? 'data-phase="' + (phase + 1) + '"' : 'data-page="Milestones"'}>${first ? (state.solved.length ? "Continue practice" : "Start practice") : phase < 49 ? "Next phase" : "View milestones"} ${icon("arrow", 17)}</button>
   </div>`;
 }
@@ -226,8 +232,9 @@ function milestones() {
 function render() {
   document.documentElement.classList.toggle("light", state.light);
   $("#theme").innerHTML = icon(state.light ? "moon" : "sun", 21);
-  $("#heading").textContent = page === "Roadmap" ? "Road to IOI" : page;
+
   renderNav();
+  document.body.dataset.view = page;
   if (page === "Milestones") {
     $("main").innerHTML = "<section>" + milestones() + "</section>";
     return;
@@ -245,8 +252,9 @@ function render() {
     <div class="tools flex between"><div class="switch">${["All", "Unsolved", "Solved"].map((label) => `<button class="${filter === label ? "active" : ""}" data-filter="${label}">${label}</button>`).join("")}</div>
     <select aria-label="Filter source"><option value="">All sources</option>${sources.map((s) => `<option ${s === source ? "selected" : ""}>${s}</option>`).join("")}</select></div>
     <div class="list"></div>
+    ${page === "Roadmap" ? `<footer class="flex between">${phase > 0 ? `<button data-phase="${phase - 1}">${icon("prev", 15)} Previous phase</button>` : "<span></span>"}${phase < 49 ? `<button data-phase="${phase + 1}">${phase + 1 > unlockedThrough() ? icon("lock", 14) : ""} Next phase · ${phases[phase + 1].title} ${icon("next", 15)}</button>` : ""}</footer>` : ""}
   </section>`;
-  $("select").onchange = (e) => {
+  $(".tools select").onchange = (e) => {
     source = e.target.value;
     renderList();
   };
@@ -273,6 +281,7 @@ function navigate(to, index = phase) {
     $("#path .active")?.scrollIntoView({ block: "nearest" });
 }
 function modal(title, body) {
+  dialog.classList.remove("problem");
   dialog.innerHTML = `<div class="flex between"><strong class="label" id="dialogTitle">${title}</strong><button data-close aria-label="Close">${icon("close")}</button></div>${body}`;
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
@@ -284,13 +293,15 @@ function detail(p) {
     `Phase ${pad(p.phase + 1)} · Problem ${pad(p.id, 3)}`,
     `
     <div class="flex between"><h2>${escapeText(p.name)}</h2><button class="purple" data-save="${p.id}" aria-label="Bookmark this problem" aria-pressed="${state.saved.includes(p.id)}">${icon("bookmark", 20, state.saved.includes(p.id))}</button></div><span class="purple">${p.source} · ${info.title}</span>
-    <p>${escapeText(p.brief)}</p>
-    <strong>Topics</strong><p>${escapeText(p.topics || info.topic)}</p>
-    <strong>C++17 syntax</strong> <small>· example fragment</small><code>${escapeText(p.code)}</code>
-    <label>My notes <small>· saved automatically</small><textarea maxlength="3000" placeholder="Approach, edge cases, complexity…" rows="3"></textarea></label>
-    <div class="flex between"><button data-solve="${p.id}">${icon("check")} ${solved(p) ? "Mark unsolved" : "Mark solved"}</button>
+    <p class="brief">${escapeText(p.brief)}</p>
+    <div class="detailTopics"><strong>Topics</strong> ${escapeText(p.topics || info.topic)}</div>
+    ${studyTools(p)}
+    <label class="notes">My notes <small>· saved automatically</small><textarea maxlength="3000" placeholder="Approach, edge cases, complexity…" rows="3"></textarea></label>
+    <div class="flex between actions"><button data-solve="${p.id}">${icon("check")} ${solved(p) ? "Mark unsolved" : "Mark solved"}</button>
     <a class="primary" target="_blank" rel="noopener noreferrer" href="${p.url}">Open problem ${icon("external", 16)}</a></div>`,
   );
+  dialog.classList.add("problem");
+  setupStudy(p);
   $("textarea").value = state.notes[p.id] || "";
   $("textarea").oninput = (e) => {
     if (e.target.value) state.notes[p.id] = e.target.value;
@@ -400,7 +411,22 @@ $("#settings").onclick = () => {
   showMigration();
 };
 $("#menu").innerHTML = icon("menu");
-$("#menu").onclick = () => document.body.classList.add("open");
+$("#menu").onclick = () => {
+  document.body.classList.toggle("open");
+  $("#path .active")?.scrollIntoView({ block: "nearest" });
+};
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) {
+    const r = dialog.getBoundingClientRect();
+    if (
+      event.clientX < r.left ||
+      event.clientX > r.right ||
+      event.clientY < r.top ||
+      event.clientY > r.bottom
+    )
+      dialog.close();
+  }
+});
 $("#shade").onclick = () => document.body.classList.remove("open");
 $("#search").innerHTML =
   icon("search", 17) + "<span>Search problems</span><kbd>⌘ K</kbd>";

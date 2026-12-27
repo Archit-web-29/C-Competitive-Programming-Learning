@@ -15,7 +15,7 @@ def route_request(route):
     request = route.request
     if request.url.startswith(base):
         file = request.url[len(base):].split('?')[0] or 'index.html'
-        assert file in ['app.js','index.html','style.css','roadmap.js','sync.js','summit.png']
+        assert file in ['app.js','study.js','editorials.js','index.html','style.css','roadmap.js','sync.js','summit.png','alpine.webp','fonts/dm-sans.woff2','fonts/newsreader.woff2']
         route.fulfill(path=root/file)
     elif request.url.endswith('/api/account'):
         headers = {'access-control-allow-origin':'https://architranjan.me','access-control-allow-headers':'Content-Type,Authorization'}
