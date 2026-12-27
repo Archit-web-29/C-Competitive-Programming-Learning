@@ -1,6 +1,6 @@
 # Ascent · Road to IOI
 
-A personal C++17 practice tracker with 50 topic phases and 500 problems. The first 150 follow CPP150. A fresh browser starts with the first two phases complete. Problem 500 is [Rice Hub, IOI 2011 Day 1](https://oj.uz/problem/view/IOI11_ricehub).
+A personal C++17 practice tracker with 50 topic phases and 500 problems. The first 150 follow CPP150. New guests and accounts start at zero. Problem 500 is [Rice Hub, IOI 2011 Day 1](https://oj.uz/problem/view/IOI11_ricehub).
 
 ## Run
 
@@ -10,7 +10,7 @@ Open **index.html** with the other files in the same folder. No install, build, 
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-The tracker works without internet. Statements and submissions use external sites. Some judges require an account or a specific compiler. INOI links open the official PDF at the relevant page. If a PDF viewer ignores the page number, see pages 3 and 5.
+Guest practice works offline after loading the files. Statements and submissions use external sites. Some judges require an account or a specific compiler. INOI links open the official PDF at the relevant page. If a PDF viewer ignores the page number, see pages 3 and 5.
 
 ## Practice
 
@@ -22,7 +22,17 @@ The tracker works without internet. Statements and submissions use external site
 
 ## Data and privacy
 
-Progress and notes stay in browser local storage. They are never pushed to GitHub. File URLs, browsers, devices and server addresses may use separate storage. Export before moving or clearing browser data. Treat backups as private because they contain plain text notes. Avoid storing secrets. There is no cloud sync.
+Guest work stays in local storage. The previous version’s data remains available through Settings or Account for manual import. To record past work without a backup, choose **Record previously completed phases** when starting from zero.
+
+On the live site, select **Sign in** and create an account. Use a unique password of 12–128 characters and save it securely. There is no password recovery. Sign in with the same username and password on each device. Accounts stay separate from guest data. Sign out on shared devices.
+
+Signed-in progress, bookmarks and notes sync after edits, on focus, and every 30 seconds while visible. Wait for Saving to clear before closing. Pending changes and the login session live in session storage for this tab. Sign in again in new tabs or after 30 days. Sync uses revisions to merge unrelated edits. If two devices edit the same note, the last accepted change wins. Backups contain plain text notes. Avoid storing secrets. Signed-in data is private to each user but accessible to the storage administrator.
+
+## Backend deployment
+
+The static site uses GitHub Pages. Deploy the backend directory separately to Vercel with Node.js 24 and a private Blob store connected to production. The platform injects BLOB_READ_WRITE_TOKEN. Never commit credentials. For a different host update the origin in backend/api/account.js and the endpoint and site URL in sync.js. The sign-in form is gated by a readiness check. File URLs support guest mode.
+
+The API uses scrypt with individual salts, expiring random sessions stored as hashes, login throttling, validated updates and conditional blob writes. A single account is limited to 3 MB of serialized progress. Add a shared rate limiter and an account recovery provider before opening registration at large scale.
 
 ## Catalog and maintenance
 
@@ -41,3 +51,13 @@ python3 -m venv .venv
 ```
 
 The tests check catalog structure, browser interactions, saved data, locking, backup validation, the final challenge and responsive layouts. They do not submit solutions or test third-party judge availability.
+
+For the backend and two-device tests use Node.js 24 or later with the same Python environment.
+
+```sh
+npm ci --prefix backend --ignore-scripts
+node tests/service.mjs
+.venv/bin/python tests/sync.py
+```
+
+These tests use an in-memory adapter and do not exercise the production storage account.

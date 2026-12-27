@@ -23,6 +23,11 @@ with sync_playwright() as pw:
     page.goto(url)
     click = page.click
     text = page.inner_text
+    assert '0 of 500' in text('#overall') and 'First wins' in text('h1')
+    for i in range(1,21):
+        click(f'main [data-solve="{i}"]')
+        if i % 10 == 0:
+            click('dialog [data-phase]')
     assert '20 of 500' in text('#overall') and 'Strings' in text('h1')
     click('[data-phase="3"]')
     assert 'locked' in text('dialog').lower()

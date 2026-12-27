@@ -706,3 +706,80 @@ code {
     font-size: 20px;
   }
 }
+#account {
+  padding: 10px 14px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+#syncStatus {
+  margin-left: var(--width);
+  padding: 10px 20px;
+  text-align: center;
+  color: var(--accent);
+  background: var(--tint);
+}
+#syncStatus button {
+  padding: 2px 7px;
+  text-decoration: underline;
+}
+#syncStatus[hidden] {
+  display: none;
+}
+#access label {
+  display: block;
+  font-weight: 550;
+}
+#access input {
+  margin: 6px 0 16px;
+}
+#access .primary {
+  width: 100%;
+}
+#access button:disabled {
+  opacity: 0.5;
+}
+#access [role="alert"] {
+  color: var(--accent);
+}
+#migration button {
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+@media (max-width: 980px) {
+  #search span,
+  kbd {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  #syncStatus {
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  header {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  header strong {
+    font-size: 16px;
+  }
+  header button,
+  #account {
+    padding: 8px;
+  }
+  #account {
+    font-size: 12px;
+  }
+}
+@media (max-width: 355px) {
+  header strong {
+    font-size: 13px;
+  }
+  header button {
+    padding: 5px;
+  }
+}
+#previous {
+  max-width: 100%;
+}

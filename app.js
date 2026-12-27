@@ -42,10 +42,12 @@ const checkpoints = [
   "JOI Camp",
   "IOI 2011",
 ];
-const key = "ascent.ioi.v1";
+const key = "ascent.guest.v2";
+const legacyKey = "ascent.ioi.v1";
+let account = null;
 const initial = () => ({
   version: 1,
-  solved: Array.from({ length: 20 }, (_, i) => i + 1),
+  solved: [],
   saved: [],
   notes: {},
   light: false,
@@ -92,6 +94,11 @@ try {
   storageError = true;
 }
 function persist() {
+  if (account) {
+    queueSync();
+    updateStatus();
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(state));
     storageError = false;
@@ -112,7 +119,7 @@ let phase = current(),
   timer;
 // Keep other open windows on the same origin in sync.
 window.addEventListener("storage", (event) => {
-  if (event.key !== key || !event.newValue) return;
+  if (account || event.key !== key || !event.newValue) return;
   try {
     state = parseState(event.newValue);
   } catch {
@@ -196,7 +203,7 @@ function hero() {
   return `<div class="hero">
     <div class="flex label">${icon("flag", 16)} PHASE ${pad(phase + 1)} / 50</div>
     <h1>${p.title}</h1><p>${subtitle}</p>
-    <button class="primary" ${first ? 'data-detail="' + first.id + '"' : phase < 49 ? 'data-phase="' + (phase + 1) + '"' : 'data-page="Milestones"'}>${first ? "Continue practice" : phase < 49 ? "Next phase" : "View milestones"} ${icon("arrow", 17)}</button>
+    <button class="primary" ${first ? 'data-detail="' + first.id + '"' : phase < 49 ? 'data-phase="' + (phase + 1) + '"' : 'data-page="Milestones"'}>${first ? (state.solved.length ? "Continue practice" : "Start practice") : phase < 49 ? "Next phase" : "View milestones"} ${icon("arrow", 17)}</button>
   </div>`;
 }
 function milestones() {
@@ -286,6 +293,7 @@ function detail(p) {
     if (e.target.value) state.notes[p.id] = e.target.value;
     else delete state.notes[p.id];
     persist();
+    if (account) return;
     $("dialog label small").textContent = storageError
       ? "· session only, export a backup"
       : "· saved automatically";
@@ -363,7 +371,7 @@ $("#backup").onchange = async (e) => {
     const imported = parseState(await file.text());
     modal(
       "Restore backup",
-      `<h2>Replace local progress?</h2><p>This backup contains ${imported.solved.length} solves, ${imported.saved.length} bookmarks and ${Object.keys(imported.notes).length} notes. It will replace the current data.</p><button class="primary" id="restore">Replace progress</button>`,
+      `<h2>Replace ${account ? "synced" : "local"} progress?</h2><p>This backup contains ${imported.solved.length} solves, ${imported.saved.length} bookmarks and ${Object.keys(imported.notes).length} notes. It will replace the current data.</p><button class="primary" id="restore">Replace progress</button>`,
     );
     $("#restore").onclick = () => {
       state = imported;
@@ -378,14 +386,16 @@ $("#backup").onchange = async (e) => {
   }
 };
 $("#settings").innerHTML = icon("settings", 21);
-$("#settings").onclick = () =>
+$("#settings").onclick = () => {
   modal(
     "Progress settings",
     `<h2>Progress and backups</h2>
-  <p>Solves are self-reported. Your progress, bookmarks and notes live in this browser. Export before switching devices or clearing site data.</p>
+  <p>Solves are self-reported. ${account ? "Your solves, notes and bookmarks sync across signed-in devices. Restoring a backup will also change your account." : "Guest data stays on this browser. Sign in to sync across devices."}</p>
   <p>All ten solves unlock the next phase. Unchecking an earlier solve hides later phases until you finish it again.</p>
-  <div class="flex"><button class="primary" data-export>Export progress</button><button data-import>Import backup</button></div>`,
+  <div id="migration"></div><div class="flex"><button class="primary" data-export>Export progress</button><button data-import>Import backup</button></div>`,
   );
+  showMigration();
+};
 $("#menu").innerHTML = icon("menu");
 $("#menu").onclick = () => document.body.classList.add("open");
 $("#shade").onclick = () => document.body.classList.remove("open");

@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Ascent · Road to IOI</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
     <script defer src="roadmap.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=2"></script>
+    <script defer src="sync.js?v=2"></script>
   </head>
   <body>
     <button id="shade" aria-label="Close navigation"></button>
@@ -29,7 +30,9 @@
       <button id="search" aria-label="Search problems"></button>
       <button id="theme" aria-label="Toggle color theme"></button>
       <button id="settings" aria-label="Progress settings"></button>
+      <button id="account" class="primary">Sign in</button>
     </header>
+    <div id="syncStatus" role="status" hidden></div>
     <main></main>
     <dialog aria-labelledby="dialogTitle"></dialog>
     <div id="notice" role="status"></div>
