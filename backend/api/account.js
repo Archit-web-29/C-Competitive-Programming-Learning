@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import { storage } from "../store.js";
 import { serve } from "../service.js";
 
@@ -28,12 +29,22 @@ export default async function account(req, res) {
       return res
         .status(200)
         .json({ ready: Boolean(process.env.BLOB_READ_WRITE_TOKEN) });
-    const result = await serve(
+    const task = serve(
       storage,
       input,
       req.headers.authorization || "",
       req.headers["x-vercel-forwarded-for"] || req.socket.remoteAddress,
     );
+    // Return the same acknowledgement before accessing any matching mailbox.
+    if (input?.action === "requestReset") {
+      waitUntil(
+        task.catch((error) =>
+          console.error("Recovery delivery failed", error.name),
+        ),
+      );
+      return res.status(200).json({ ok: true });
+    }
+    const result = await task;
     res.status(result.status).json(result.body);
   } catch (error) {
     console.error("Account request failed", error.name);

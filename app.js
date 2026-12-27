@@ -109,6 +109,9 @@ function persist() {
 }
 const solved = (p) => state.solved.includes(p.id);
 const phaseItems = (i) => problems.filter((p) => p.phase === i);
+function unlockedThrough() {
+  return account?.admin && !account.expired ? phases.length - 1 : current();
+}
 function current() {
   return problems.find((p) => !solved(p))?.phase ?? phases.length - 1;
 }
@@ -131,7 +134,7 @@ window.addEventListener("storage", (event) => {
       "Progress changed in another tab. Reopen the problem for the latest notes.",
     );
   }
-  phase = Math.min(phase, current());
+  phase = Math.min(phase, unlockedThrough());
   render();
   if (dialog.open && $("#results")) results();
 });
@@ -149,7 +152,7 @@ function updateStatus() {
     ${storageError ? '<p role="alert">Storage unavailable. Export a backup before leaving.</p>' : ""}`;
 }
 function renderNav() {
-  const next = current();
+  const next = unlockedThrough();
   $("#tabs").innerHTML = Object.entries(pages)
     .map(
       ([title, symbol]) =>
@@ -160,7 +163,7 @@ function renderNav() {
     .map((p, i) => {
       const locked = i > next,
         done = phaseItems(i).every(solved);
-      return `<button data-phase="${i}" class="${i === phase && page === "Roadmap" ? "active " : ""}${locked ? "locked" : done ? "done" : "current"}">
+      return `<button data-phase="${i}" class="${i === phase && page === "Roadmap" ? "active " : ""}${locked ? "locked" : done ? "done" : i === phase || !account?.admin ? "current" : "available"}">
       <span class="node">${done && !locked ? icon("check", 16) : pad(i + 1)}</span>${p.title}${locked ? icon("lock", 14) : ""}</button>`;
     })
     .join("");
@@ -178,7 +181,7 @@ function row(p) {
   </div>`;
 }
 function collection() {
-  const unlocked = current();
+  const unlocked = unlockedThrough();
   return page === "Roadmap"
     ? phaseItems(phase)
     : problems.filter((p) => state.saved.includes(p.id) && p.phase <= unlocked);
@@ -212,7 +215,7 @@ function milestones() {
     checkpoints
       .map((title) => {
         const p = problems.find((x) => x.source === title),
-          locked = p.phase > current();
+          locked = p.phase > unlockedThrough();
         return `<button class="card" data-${locked ? 'phase="' + p.phase + '"' : 'detail="' + p.id + '"'}><span class="purple">${icon("award", 30)}</span>
       <span><b>${title}</b><small>Phase ${pad(p.phase + 1)} · ${locked ? "Locked" : p.name}</small></span>
       ${icon(solved(p) ? "check" : locked ? "lock" : "arrow")}</button>`;
@@ -251,7 +254,7 @@ function render() {
 }
 function navigate(to, index = phase) {
   document.body.classList.remove("open");
-  if (index > current()) {
+  if (index > unlockedThrough()) {
     modal(
       "Phase locked",
       `<h2>${phases[index].title}</h2><p>Solve the remaining ${problems.filter((p) => p.phase < index && !solved(p)).length} problems before Phase ${pad(index + 1)} to reveal this set.</p>
@@ -275,7 +278,7 @@ function modal(title, body) {
   dialog.scrollTop = 0;
 }
 function detail(p) {
-  if (p.phase > current()) return navigate("Roadmap", p.phase);
+  if (p.phase > unlockedThrough()) return navigate("Roadmap", p.phase);
   const info = phases[p.phase];
   modal(
     `Phase ${pad(p.phase + 1)} · Problem ${pad(p.id, 3)}`,
@@ -309,19 +312,19 @@ function mark(p) {
   const before = current();
   toggle("solved", p.id);
   dialog.close();
-  phase = Math.min(phase, current());
+  phase = Math.min(phase, unlockedThrough());
   render();
   if (state.solved.length === 500) {
     modal(
       "Summit reached",
       '<h2>500 problems solved!</h2><p>You completed the path through Rice Hub, IOI 2011. Save a copy of your progress and notes.</p><button class="primary" data-export>Export progress</button>',
     );
-  } else if (current() > before) {
+  } else if (!account?.admin && current() > before) {
     modal(
       "Phase complete",
       `<h2>${phases[current()].title} unlocked</h2><p>You’ve solved all ten problems in Phase ${pad(before + 1)}.</p><button class="primary" data-phase="${current()}">Start Phase ${pad(current() + 1)} ${icon("arrow")}</button>`,
     );
-  } else if (current() < before)
+  } else if (!account?.admin && current() < before)
     toast("Later phases locked again. Saved work is preserved.");
   else if (
     solved(p) &&
@@ -332,7 +335,7 @@ function mark(p) {
 }
 function results() {
   const q = $("dialog input").value.toLowerCase().trim();
-  const unlocked = current();
+  const unlocked = unlockedThrough();
   const matches = problems.filter(
     (p) =>
       p.phase <= unlocked &&
@@ -391,7 +394,7 @@ $("#settings").onclick = () => {
     "Progress settings",
     `<h2>Progress and backups</h2>
   <p>Solves are self-reported. ${account ? "Your solves, notes and bookmarks sync across signed-in devices. Restoring a backup will also change your account." : "Guest data stays on this browser. Sign in to sync across devices."}</p>
-  <p>All ten solves unlock the next phase. Unchecking an earlier solve hides later phases until you finish it again.</p>
+  <p>${account?.admin ? "Admin access opens every phase without marking any problems solved." : "All ten solves unlock the next phase. Unchecking an earlier solve hides later phases until you finish it again."}</p>
   <div id="migration"></div><div class="flex"><button class="primary" data-export>Export progress</button><button data-import>Import backup</button></div>`,
   );
   showMigration();
@@ -429,7 +432,7 @@ document.addEventListener("click", (e) => {
     filter = d.filter;
     render();
   }
-  if (d.solve && problems[d.solve - 1].phase <= current())
+  if (d.solve && problems[d.solve - 1].phase <= unlockedThrough())
     mark(problems[d.solve - 1]);
   if (d.save) {
     toggle("saved", +d.save);

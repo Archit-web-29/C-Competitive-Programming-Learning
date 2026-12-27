@@ -783,3 +783,24 @@ code {
 #previous {
   max-width: 100%;
 }
+.recoveryBox {
+  padding: 15px;
+  border-radius: 12px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.recoveryBox p {
+  margin: 6px 0;
+}
+.recoveryBox button,
+#access small a {
+  padding: 0;
+  color: var(--accent);
+}
+#access input[name="code"] {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 1.5px;
+}
+#access small {
+  line-height: 1.6;
+}

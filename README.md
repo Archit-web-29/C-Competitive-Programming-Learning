@@ -24,15 +24,17 @@ Guest practice works offline after loading the files. Statements and submissions
 
 Guest work stays in local storage. The previous version’s data remains available through Settings or Account for manual import. To record past work without a backup, choose **Record previously completed phases** when starting from zero.
 
-On the live site, select **Sign in** and create an account. Use a unique password of 12–128 characters and save it securely. There is no password recovery. Sign in with the same username and password on each device. Accounts stay separate from guest data. Sign out on shared devices.
+On the live site, select **Sign in** and create an account. Use a unique password of 12–128 characters and save it securely. Open **Account → Verify email** to set up recovery. Confirm your current password and enter the code from your inbox. Codes expire in 10 minutes. Check spam if needed. From **Sign in → Forgot password?**, enter your username and verified address. A successful reset signs out all devices. Accounts without a verified address must complete setup while signed in. Sign in with the same username and password on each device. Accounts stay separate from guest data. Sign out on shared devices.
 
 Signed-in progress, bookmarks and notes sync after edits, on focus, and every 30 seconds while visible. Wait for Saving to clear before closing. Pending changes and the login session live in session storage for this tab. Sign in again in new tabs or after 30 days. Sync uses revisions to merge unrelated edits. If two devices edit the same note, the last accepted change wins. Backups contain plain text notes. Avoid storing secrets. Signed-in data is private to each user but accessible to the storage administrator.
 
 ## Backend deployment
 
-The static site uses GitHub Pages. Deploy the backend directory separately to Vercel with Node.js 24 and a private Blob store connected to production. The platform injects BLOB_READ_WRITE_TOKEN. Never commit credentials. For a different host update the origin in backend/api/account.js and the endpoint and site URL in sync.js. The sign-in form is gated by a readiness check. File URLs support guest mode.
+The static site uses GitHub Pages. Deploy the backend directory separately to Vercel with Node.js 24 and a private Blob store connected to production. The platform injects BLOB_READ_WRITE_TOKEN. The AgentMail integration supplies AGENTMAIL_API_KEY. Provision a sender and configure it in backend/recovery.js for a new deployment. AgentMail processes the destination and recovery code. The app stores verified addresses in private account records. Never commit credentials. For a different host update the origin in backend/api/account.js and the endpoint and site URL in sync.js. The sign-in form is gated by a readiness check. File URLs support guest mode.
 
-The API uses scrypt with individual salts, expiring random sessions stored as hashes, login throttling, validated updates and conditional blob writes. A single account is limited to 3 MB of serialized progress. Add a shared rate limiter and an account recovery provider before opening registration at large scale.
+The API uses scrypt with individual salts, expiring random sessions stored as hashes, login throttling, validated updates and conditional blob writes. A single account is limited to 3 MB of serialized progress. Recovery uses single-use, hashed codes, per-address limits and a five-attempt cap. Add shared IP throttling before opening registration at large scale.
+
+Admin is an account flag set directly by the service operator in private storage. It is never accepted during public registration or backup import. It opens all phases and search results without changing personal progress or granting access to other accounts. Initial admin credentials require replacement on first login.
 
 ## Catalog and maintenance
 
@@ -57,6 +59,7 @@ For the backend and two-device tests use Node.js 24 or later with the same Pytho
 ```sh
 npm ci --prefix backend --ignore-scripts
 node tests/service.mjs
+node tests/recovery.mjs
 .venv/bin/python tests/sync.py
 ```
 
