@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     assert page.locator('#language').input_value() == '3'
     page.click('[data-close]')
     page.evaluate("""() => {
-      account={admin:true};
+      account={admin:true,busy:true};
       render();
       if (Object.keys(editorials).length!==90) throw Error('Editorial count');
       for (const p of problems) {
@@ -45,6 +45,8 @@ with sync_playwright() as pw:
       dialog.close();
     }""")
     assert page.locator('#path .locked').count()==0
+    # Continue layout checks as a guest without starting a cloud session.
+    page.evaluate("()=>{account=null;state.solved=problems.slice(0,-1).map(p=>p.id);render()}")
     for width in (320,390,600,768,860,900,1024,1440):
         page.set_viewport_size({'width':width,'height':800})
         for index in (0,2,6,9,14,36,49):
