@@ -1,0 +1,175 @@
+.cppLink {
+  width: 100%;
+  margin: 12px 0 -10px;
+  padding: 13px 16px;
+  color: var(--pine);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.cppLink span {
+  font-weight: 400;
+  color: var(--dim);
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+.cppLink svg:last-child {
+  margin-left: auto;
+}
+.problem .cppLink {
+  margin: 0 0 16px;
+}
+#cppGuide {
+  width: min(95vw, 600px);
+  padding: 18px 26px 22px;
+  font-size: 14px;
+}
+#cppGuide h2 {
+  font: 550 30px/1.1 var(--serif);
+  margin: 20px 0 6px;
+  outline: none;
+}
+#cppGuide p {
+  margin: 5px 0 12px;
+}
+.cppTabs,
+.cppQuiz {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cppTabs {
+  margin-top: 8px;
+}
+.cppTabs button,
+.cppQuiz button {
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 8px 10px;
+}
+.cppTabs button[aria-pressed="true"],
+.cppQuiz button[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--pine);
+  color: var(--pine);
+}
+.cppInput {
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+.cppInput b {
+  font: 14px var(--mono);
+  color: var(--ink);
+  padding-left: 10px;
+}
+.cppLines {
+  border-radius: 10px 10px 0 0;
+  background: var(--surface);
+  padding: 8px 0;
+}
+.cppLines button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  font: 14px/1.5 var(--mono);
+  padding: 5px 10px;
+  border-radius: 0;
+  border-left: 3px solid transparent;
+  gap: 14px;
+}
+.cppLines button span:first-child {
+  color: var(--dim);
+  font-size: 12px;
+}
+.cppLines button span:last-child {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cppLines button[aria-pressed="true"] {
+  color: var(--pine);
+  background: var(--soft);
+  border-color: var(--accent);
+}
+.cppTrace {
+  background: var(--soft);
+  padding: 4px 15px 14px;
+  border-radius: 0 0 10px 10px;
+  line-height: 1.5;
+}
+.cppTrace strong {
+  font-size: 12px;
+  color: var(--pine);
+}
+.cppTrace button {
+  padding: 8px 12px;
+}
+.cppTrace button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+#cppNote {
+  min-height: 3em;
+}
+#cppGuide details {
+  padding: 13px 0 15px;
+  color: var(--dim);
+  font-size: 13px;
+}
+#cppGuide summary,
+#cppCopy {
+  color: var(--pine);
+  font-weight: 600;
+}
+.cppQuiz {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 0;
+}
+.cppQuiz strong {
+  margin-right: auto;
+}
+.cppQuiz button {
+  font: 14px var(--mono);
+  min-width: 58px;
+}
+.cppQuiz button.miss {
+  color: var(--accent);
+  border-color: currentColor;
+}
+#cppResult:not(:empty) {
+  margin-top: 12px;
+  line-height: 1.55;
+}
+.cppActions {
+  padding-top: 18px;
+  color: var(--dim);
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .cppLink span {
+    display: none;
+  }
+  #cppGuide {
+    padding: 12px 15px 16px;
+    max-height: 95dvh;
+  }
+  .cppTabs button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .cppLines button {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .cppQuiz strong {
+    flex: 1 0 100%;
+    margin-bottom: 4px;
+  }
+  #cppGuide .primary {
+    padding: 10px 12px;
+  }
+}

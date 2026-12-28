@@ -244,7 +244,7 @@ function render() {
   const sources = [...new Set(items.map((x) => x.source))];
   if (!sources.includes(source)) source = "";
   $("main").innerHTML = `<section>
-    ${page === "Roadmap" ? hero() : ""}
+    ${page === "Roadmap" ? hero() + cppLink(phase) : ""}
     <div class="summary flex between"><h2>${page === "Roadmap" ? "Problem set" : "Bookmarks"}</h2>
       <div class="flex"><b>${count} / ${items.length} solved</b>
       ${page === "Roadmap" ? `<div class="segments">${items.map((_, i) => `<i class="${i < count ? "filled" : ""}"></i>`).join("")}</div>` : ""}</div>
@@ -295,6 +295,7 @@ function detail(p) {
     <div class="flex between"><h2>${escapeText(p.name)}</h2><button class="purple" data-save="${p.id}" aria-label="Bookmark this problem" aria-pressed="${state.saved.includes(p.id)}">${icon("bookmark", 20, state.saved.includes(p.id))}</button></div><span class="purple">${p.source} · ${info.title}</span>
     <p class="brief">${escapeText(p.brief)}</p>
     <div class="detailTopics"><strong>Topics</strong> ${escapeText(p.topics || info.topic)}</div>
+    ${cppLink(p.phase)}
     ${studyTools(p)}
     <label class="notes">My notes <small>· saved automatically</small><textarea maxlength="3000" placeholder="Approach, edge cases, complexity…" rows="3"></textarea></label>
     <div class="flex between actions"><button data-solve="${p.id}">${icon("check")} ${solved(p) ? "Mark unsolved" : "Mark solved"}</button>
@@ -440,7 +441,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") document.body.classList.remove("open");
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
-    if (!dialog.open) search();
+    if (!$("dialog[open]")) search();
   }
 });
 dialog.onclose = () => {
